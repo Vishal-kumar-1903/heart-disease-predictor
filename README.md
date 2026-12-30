@@ -3,13 +3,12 @@
 # 🫀 CardioCare Pro™
 ### AI-Powered Heart Disease Risk Prediction & Clinical Decision Support System
 
-[![Live App](https://img.shields.io/badge/Live%20Demo-Open%20on%20Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://share.streamlit.io)
+[![Live App](https://img.shields.io/badge/Live%20Demo-Open%20on%20Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://heart-disease-predictor-j6ubumtpibwtnscypz9mdm.streamlit.app/)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![Scikit-Learn](https://img.shields.io/badge/scikit--learn-Random%20Forest-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 [![Diagnostic Sensitivity](https://img.shields.io/badge/Sensitivity%20(Recall)-96.97%25-22c55e?style=for-the-badge)](#model-performance--benchmarks)
 
-> **Live Web App:** **[Click Here to Launch CardioCare Pro™](https://share.streamlit.io)**  
-> *(Replace this link with your deployed `https://<your-app>.streamlit.app` URL)*
+> **Live Web App:** **[Click Here to Launch CardioCare Pro™](https://heart-disease-predictor-j6ubumtpibwtnscypz9mdm.streamlit.app/)** — `https://heart-disease-predictor-j6ubumtpibwtnscypz9mdm.streamlit.app/`
 
 </div>
 
