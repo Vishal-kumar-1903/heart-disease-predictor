@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import numpy as np
 import joblib
@@ -9,16 +10,24 @@ from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
 from sklearn.metrics import accuracy_score, recall_score, roc_auc_score
 
-# 1. Dataset loading (Working GitHub mirror for Cleveland Heart Disease)
-url = "https://raw.githubusercontent.com/mrdbourke/zero-to-mastery-ml/master/data/heart-disease.csv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+LOCAL_CSV = os.path.join(BASE_DIR, "data", "heart-disease.csv")
 
-try:
-    print("Downloading Cleveland Heart Disease dataset...")
-    df = pd.read_csv(url)
-except Exception:
-    # Backup source agar network block kare
-    backup_url = "https://raw.githubusercontent.com/ageron/data/main/heart/heart.csv"
-    df = pd.read_csv(backup_url)
+# 1. Dataset loading (local bundled CSV first, GitHub fallback)
+url = "https://raw.githubusercontent.com/mrdbourke/zero-to-mastery-ml/master/data/heart-disease.csv"
+backup_url = "https://raw.githubusercontent.com/ageron/data/main/heart/heart.csv"
+
+if os.path.exists(LOCAL_CSV):
+    print(f"Loading bundled dataset from {LOCAL_CSV}...")
+    df = pd.read_csv(LOCAL_CSV)
+else:
+    try:
+        print("Downloading Cleveland Heart Disease dataset...")
+        df = pd.read_csv(url)
+    except Exception:
+        df = pd.read_csv(backup_url)
+    os.makedirs(os.path.dirname(LOCAL_CSV), exist_ok=True)
+    df.to_csv(LOCAL_CSV, index=False)
 
 print(f"Dataset successfully loaded! Shape: {df.shape}")
 
@@ -72,7 +81,7 @@ for name, model in models.items():
 # 5. Best model save (Random Forest)
 best_model = results["Random Forest"]["model"]
 
-joblib.dump(best_model, "heart_model.pkl")
-joblib.dump(scaler, "scaler.pkl")
-joblib.dump(list(X.columns), "feature_columns.pkl")
+joblib.dump(best_model, os.path.join(BASE_DIR, "heart_model.pkl"))
+joblib.dump(scaler, os.path.join(BASE_DIR, "scaler.pkl"))
+joblib.dump(list(X.columns), os.path.join(BASE_DIR, "feature_columns.pkl"))
 print("\n[SUCCESS] Model, Scaler, and Features saved successfully!")

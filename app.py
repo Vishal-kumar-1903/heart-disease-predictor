@@ -234,18 +234,63 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Load Artifacts
+# Load Artifacts (with automatic self-healing rebuild if missing or sklearn/numpy mismatch on cloud)
+def _train_fallback_artifacts():
+    from sklearn.model_selection import train_test_split
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.ensemble import RandomForestClassifier
+
+    local_csv = os.path.join(PROJECT_ROOT, "data", "heart-disease.csv")
+    urls = [
+        local_csv,
+        "https://raw.githubusercontent.com/mrdbourke/zero-to-mastery-ml/master/data/heart-disease.csv",
+        "https://raw.githubusercontent.com/ageron/data/main/heart/heart.csv",
+    ]
+    df_train_src = None
+    for src in urls:
+        try:
+            if src == local_csv and not os.path.exists(src):
+                continue
+            df_train_src = pd.read_csv(src)
+            break
+        except Exception:
+            continue
+    if df_train_src is None:
+        raise RuntimeError("Could not load training dataset from local CSV or remote mirror.")
+
+    X = df_train_src.drop(columns=["target"])
+    y = df_train_src["target"]
+    X_train, _, y_train, _ = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+    scaler_obj = StandardScaler().fit(X_train)
+    model_obj = RandomForestClassifier(n_estimators=100, random_state=42).fit(X_train, y_train)
+    features_list = list(X.columns)
+
+    try:
+        joblib.dump(model_obj, os.path.join(PROJECT_ROOT, "heart_model.pkl"))
+        joblib.dump(scaler_obj, os.path.join(PROJECT_ROOT, "scaler.pkl"))
+        joblib.dump(features_list, os.path.join(PROJECT_ROOT, "feature_columns.pkl"))
+    except Exception:
+        pass
+    return model_obj, scaler_obj, features_list
+
+
 @st.cache_resource
 def load_artifacts():
-    model = joblib.load(os.path.join(PROJECT_ROOT, "heart_model.pkl"))
-    scaler = joblib.load(os.path.join(PROJECT_ROOT, "scaler.pkl"))
-    features = joblib.load(os.path.join(PROJECT_ROOT, "feature_columns.pkl"))
-    return model, scaler, features
+    try:
+        model = joblib.load(os.path.join(PROJECT_ROOT, "heart_model.pkl"))
+        scaler = joblib.load(os.path.join(PROJECT_ROOT, "scaler.pkl"))
+        features = joblib.load(os.path.join(PROJECT_ROOT, "feature_columns.pkl"))
+        # Smoke-test loaded artifacts to catch scikit-learn / numpy cross-version unpickle issues
+        dummy = pd.DataFrame([{f: 0 for f in features}])
+        _ = model.predict_proba(dummy)
+        return model, scaler, features
+    except Exception:
+        return _train_fallback_artifacts()
 
 try:
     model, scaler, feature_names = load_artifacts()
-except Exception:
-    st.error("Model files not found! Pehle 'python train_models.py' run karo.")
+except Exception as exc:
+    st.error(f"Model initialization failed: {exc}")
     st.stop()
 
 # Speedometer Gauge Plotly
