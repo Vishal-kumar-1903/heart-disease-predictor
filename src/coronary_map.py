@@ -74,4 +74,5 @@ def render_coronary_artery_svg(vessels_colored: int, is_ischemia: bool = False):
         </div>
     </div>
     """
-    return svg
+    # Strip leading whitespace and blank lines so CommonMark never parses indented lines as code blocks
+    return "\n".join(line.strip() for line in svg.splitlines() if line.strip())
